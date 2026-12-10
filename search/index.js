@@ -16,6 +16,7 @@ export class SearchIndex {
   constructor(db) {
     this.db = db;
     db.exec(`
+      CREATE TABLE IF NOT EXISTS search_index_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS search_documents (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         entity_type TEXT NOT NULL DEFAULT 'resource',
@@ -86,12 +87,16 @@ export class SearchIndex {
       WHERE NOT EXISTS (
         SELECT 1 FROM search_documents d WHERE d.entity_type='resource' AND d.entity_id=r.id
       );
-      INSERT INTO search_documents_fts(search_documents_fts) VALUES('rebuild');
     `);
+    const rebuilt = db.prepare("SELECT value FROM search_index_meta WHERE key='fts_rebuilt'").get();
+    if (!rebuilt) {
+      db.exec("INSERT INTO search_documents_fts(search_documents_fts) VALUES('rebuild'); INSERT INTO search_index_meta(key,value) VALUES('fts_rebuilt','1')");
+    }
   }
 
   search(query, { category = '', limit = 10 } = {}) {
     const terms = tokens(query);
+    if (!terms.length && clean(query, 140)) return [];
     const take = Math.max(1, Math.min(20, Number(limit) || 10));
     const cat = clean(category, 80);
     const params = [];
