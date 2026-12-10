@@ -26,6 +26,9 @@ test('FTS5 index backfills resources and ranks source-linked records',()=>{
   assert.equal(results[0].retrieval.method,'fts5_bm25');
   assert.equal(results[0].evidenceStatus,'editorial_seed');
   assert.equal(index.stats().documents,2);
+  assert.deepEqual(index.search('!!!'),[]);
+  const restartedIndex=new SearchIndex(db);
+  assert.equal(restartedIndex.search('agent retrieval').length,1);
 
   db.prepare('INSERT INTO resources(name,url,description,category,tags,source) VALUES(?,?,?,?,?,?)')
     .run('Community Agent Directory','https://example.org/community-agents','A community reviewed directory for useful AI agents.','Agent Infrastructure','community,agents','community');
