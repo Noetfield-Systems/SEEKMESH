@@ -2,8 +2,6 @@
 
 **AI Search Infrastructure Direction (December 10, 2026):** [Exa-to-SEEKMESH execution plan](docs/EXA_TO_SEEKMESH_EXECUTION_PLAN_V1.md) — repository audit, AI-native search architecture, phased delivery, acceptance gates, and commercial API roadmap.
 
-**AI Search Infrastructure Direction (December 10, 2026):** [Exa-to-SEEKMESH execution plan](docs/EXA_TO_SEEKMESH_EXECUTION_PLAN_V1.md) — repository audit, AI-native search architecture, phased delivery, acceptance gates, and commercial API roadmap.
-
 **v1.3 Web3 launch surfaces:** [Quest Rescue](https://seekmesh-web-production.up.railway.app/migrate) · [Agent Atlas](https://seekmesh-web-production.up.railway.app/atlas) · [Realm OS](https://seekmesh-web-production.up.railway.app/os) · [Native Market](https://seekmesh-web-production.up.railway.app/market) · [Farcaster Manifest](https://seekmesh-web-production.up.railway.app/.well-known/farcaster.json) · [Launch Configuration](docs/LAUNCH_V1_3.md).
 
 The migration imports public quest descriptions into PRIVATE drafts and requires project-domain TXT verification to publish. The Atlas distinguishes catalog listing, self-declared data and real chain ownership; Realm OS executes bounded deterministic jobs with receipts. x402 payment and escrow contract code exist but **no independent receiver/treasury/contract or real paid receipt is verified**; code readiness is not monetary launch. This project is INDEPENDENT from Noetfield billing.
@@ -121,7 +119,7 @@ No token is issued, email verification is not enabled, and logical shards are no
 
 ## v0.5 — Account-driven Web3 discovery economy
 
-Pseudonymous member login with scrypt password hashes and session tokens; ledger-backed XP and MESH Credits (off-chain, non-transferable). Daily check-ins and primer quest credit exactly once; reviewed submissions earn 40 XP and 20 credits, with 15 XP/5 credits for a referring member only when their referral contributes an approved source. Owners of approved listings may redeem 20 credits for a seven-day, clearly-labeled community spotlight (max six concurrent). No issued token, USDC payout, implied future entitlement, or confirmed sponsorship transaction. Backend routes are under `/api/mesh/*`.
+Pseudonymous member login with scrypt password hashes and session tokens; ledger-backed XP and MESH Credits (off-chain, non-transferable). Daily check-ins and primer quest credit exactly once; reviewed submissions earn 40 XP and 20 credits, with 15 XP/5 credits for a referring member only when their referral contributes an approved source. Owners of approved listings may redeem 20 credits for a seven-day, clearly labeled community spotlight (max six concurrent). No issued token, USDC payout, implied future entitlement, or confirmed sponsorship transaction. Backend routes are under `/api/mesh/*`. Marketing metrics are sourced from real SQLite records.
 
 ## v0.9 — Working Realm launch
 
@@ -129,16 +127,15 @@ Live Guilds, member-source reports, wallet EIP-191 ownership proof, ledger-backe
 
 ## Native contract and automated source-indexing updates
 
-- Mission Escrow reference implementation and Foundry adversarial tests exist; no contract address, mainnet funds or payouts are claimed.
-- Realm OS includes narrow automated source inclusion for high-signal, recently checked official-GitHub candidates. Hard maximum three daily, evidence receipts, source label `autonomous-reviewed`; no reward minting or security-audit claim.
+- [Mission Escrow reference implementation](contracts/ExpeditionEscrow.sol) and [Foundry adversarial tests](test/ExpeditionEscrow.t.sol). Six tests pass; no contract address, mainnet funds or payouts are claimed. [Runbook](docs/ONCHAIN_ESCROW_V1.md).
+- Realm OS now includes narrow automated source inclusion for high-signal, recently checked official-GitHub candidates. Hard maximum three daily, evidence receipts, source label `autonomous-reviewed`; no reward minting or security-audit claim.
 - Open-source participation remains free and independent. No Stripe checkout or unrelated company billing is connected.
 
 ## v1.3 improvements
-
 The Galxe migration is **link-only or link+CSV**; historical tasks can be attached later with no invented user/reward balances. Verified campaign owners can create/link a real Guild and distribute an original Farcaster-ready `/guild/:slug` page with actual member statistics. See [launch source of truth](spec/seekmesh.ssot.json).
 
 ## v1.4.1 — Agent commerce, official MCP distribution and verifiable checks
 
-SEEKMESH is live at [the Web3 Discovery Realm](https://seekmesh-web-production.up.railway.app/). [MCP endpoint](https://seekmesh-web-production.up.railway.app/mcp) (stateless read-only JSON-RPC) has **six public tools**. The remote server was published through GitHub OIDC in the official MCP Registry. The Atlas ingests real official MCP metadata and performs bounded safe public endpoint HTTP observations; observed availability is not a security audit.
+SEEKMESH is live at [the Web3 Discovery Realm](https://seekmesh-web-production.up.railway.app/). [MCP 2026-07-28 endpoint](https://seekmesh-web-production.up.railway.app/mcp) (stateless read-only JSON-RPC) has **six public tools**. The remote server was **published through GitHub OIDC** in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=seekmesh&version=latest). Real tool calls are counted without claiming unique agents or income. The Atlas ingests real official MCP metadata and performs a bounded maximum of five safe public endpoint HTTP observations per UTC day; observed availability is not a security audit.
 
-The x402 paid report endpoint checks facilitator compatibility, verifies the signed quote, requires successful facilitator settlement **and independent Base USDC Transfer** before releasing a premium report, and records pending transactions for safe reconciliation. **SEEKMESH_USDC_RECEIVER remains unconfigured**. No real paid API response, sponsor-funded escrow, fungible SEEK token or cash revenue has been verified. See [Agent Commerce and evidence runbook](docs/MCP_NATIVE_V1_4.md).
+The x402 paid report endpoint checks facilitator `/supported` for exact Base v2, verifies the signed quote, requires a successful facilitator settlement **and independent Base USDC Transfer** before releasing a premium report, and records pending transactions for safe reconciliation. **SEEKMESH_USDC_RECEIVER remains unconfigured**. No real paid API response, sponsor-funded escrow, fungible SEEK token or cash revenue has been verified. See [Agent Commerce and evidence runbook](docs/MCP_NATIVE_V1_4.md).
