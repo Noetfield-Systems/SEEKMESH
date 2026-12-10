@@ -1,5 +1,7 @@
 # SEEKMESH — Independent Web3 Discovery Realm
 
+**AI Search Infrastructure Direction (December 10, 2026):** [Exa-to-SEEKMESH execution plan](docs/EXA_TO_SEEKMESH_EXECUTION_PLAN_V1.md) — repository audit, AI-native search architecture, phased delivery, acceptance gates, and commercial API roadmap.
+
 **v1.3 Web3 launch surfaces:** [Quest Rescue](https://seekmesh-web-production.up.railway.app/migrate) · [Agent Atlas](https://seekmesh-web-production.up.railway.app/atlas) · [Realm OS](https://seekmesh-web-production.up.railway.app/os) · [Native Market](https://seekmesh-web-production.up.railway.app/market) · [Farcaster Manifest](https://seekmesh-web-production.up.railway.app/.well-known/farcaster.json) · [Launch Configuration](docs/LAUNCH_V1_3.md).
 
 The migration imports public quest descriptions into PRIVATE drafts and requires project-domain TXT verification to publish. The Atlas distinguishes catalog listing, self-declared data and real chain ownership; Realm OS executes bounded deterministic jobs with receipts. x402 payment and escrow contract code exist but **no independent receiver/treasury/contract or real paid receipt is verified**; code readiness is not monetary launch. This project is INDEPENDENT from Noetfield billing.
