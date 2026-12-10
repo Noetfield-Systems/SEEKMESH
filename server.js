@@ -17,6 +17,7 @@ import { PaidProofAPI } from './native/x402.js';
 import { NativeMissions } from './native/missions.js';
 import { RealmExecutor } from './realm-os/executor.js';
 import { SeekmeshMCP } from './integrations/mcp-server.js';
+import { SearchIndex } from './search/index.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
@@ -78,6 +79,7 @@ const starter = [
 ];
 const insertStarter = db.prepare('INSERT OR IGNORE INTO resources (name,url,description,category,tags,source) VALUES (?,?,?,?,?,?)');
 for (const item of starter) insertStarter.run(...item, 'editorial');
+const searchIndex = new SearchIndex(db);
 const autonomy=new AutonomyEngine(db);
 const mesh=new MeshEconomy(db);
 const genesis=new GenesisSeason(db,mesh);
@@ -223,13 +225,20 @@ export const server=http.createServer(async(req,res)=>{
     if(safePublicFile(p,res))return;return j(res,404,{error:'Not found'});
   }
   if(req.method!=='POST')return j(res,405,{error:'Method not allowed'});
-  if(!['/mcp','/api/join','/api/submit','/api/privacy-request','/api/admin/review','/api/migrate/import','/api/migrate/quests','/api/migrate/guild','/api/migrate/verify','/api/atlas/register','/api/atlas/verify','/api/native/campaigns/funding-receipt','/api/native/campaigns/payout-receipt','/api/admin/genesis/simulate','/api/admin/os/execute','/api/admin/atlas/sync','/api/admin/atlas/probe','/api/admin/os/control','/api/internal/os/tick','/api/admin/autonomy/control','/api/admin/autonomy/source','/api/admin/autonomy/candidate','/api/siwe/challenge','/api/siwe/verify','/api/mesh/register','/api/mesh/login','/api/mesh/logout','/api/mesh/checkin','/api/mesh/orientation','/api/mesh/submit','/api/mesh/redeem','/api/mesh/sponsor','/api/guilds/create','/api/guilds/join','/api/guilds/leave','/api/guilds/post','/api/guilds/report','/api/admin/guild-post','/api/admin/source-report','/api/admin/mesh/sponsor-action','/api/mesh/source-report','/api/mesh/wallet-challenge','/api/mesh/wallet-verify','/api/mesh/wallet-unlink','/api/telemetry','/api/internal/autonomy/tick','/api/internal/autonomy/claim','/api/internal/autonomy/report'].includes(p))return j(res,404,{error:'Not found'});
+  if(!['/mcp','/api/join','/api/submit','/api/privacy-request','/api/admin/review','/api/migrate/import','/api/migrate/quests','/api/migrate/guild','/api/migrate/verify','/api/atlas/register','/api/atlas/verify','/api/native/campaigns/funding-receipt','/api/native/campaigns/payout-receipt','/api/admin/genesis/simulate','/api/admin/os/execute','/api/admin/atlas/sync','/api/admin/atlas/probe','/api/admin/os/control','/api/internal/os/tick','/api/admin/autonomy/control','/api/admin/autonomy/source','/api/admin/autonomy/candidate','/api/siwe/challenge','/api/siwe/verify','/api/mesh/register','/api/mesh/login','/api/mesh/logout','/api/mesh/checkin','/api/mesh/orientation','/api/mesh/submit','/api/mesh/redeem','/api/mesh/sponsor','/api/guilds/create','/api/guilds/join','/api/guilds/leave','/api/guilds/post','/api/guilds/report','/api/admin/guild-post','/api/admin/source-report','/api/admin/mesh/sponsor-action','/api/mesh/source-report','/api/mesh/wallet-challenge','/api/mesh/wallet-verify','/api/mesh/wallet-unlink','/api/v1/search','/api/telemetry','/api/internal/autonomy/tick','/api/internal/autonomy/claim','/api/internal/autonomy/report'].includes(p))return j(res,404,{error:'Not found'});
   if(p.startsWith('/api/admin/')&&!authenticate(req))return j(res,401,{error:'Unauthorized'});
   if(['/api/internal/autonomy/tick','/api/internal/os/tick'].includes(p)&&!cronAuthenticate(req))return j(res,401,{error:'Unauthorized'});
   if(['/api/internal/autonomy/claim','/api/internal/autonomy/report'].includes(p)&&!workerAuthenticate(req))return j(res,401,{error:'Unauthorized'});
-  if(!p.startsWith('/api/admin/')&&!p.startsWith('/api/internal/')&&p!=='/api/telemetry'&&limited(req,p,p==='/mcp'?60:8))return j(res,429,{error:'Too many submissions. Please try again later.'});
+  if(!p.startsWith('/api/admin/')&&!p.startsWith('/api/internal/')&&p!=='/api/telemetry'&&limited(req,p,(p==='/mcp'||p==='/api/v1/search')?60:8))return j(res,429,{error:'Too many submissions. Please try again later.'});
   try{
     const b=await body(req);
+    if(p==='/api/v1/search'){
+      const query=clean(b.query,140),category=clean(b.filters?.category||b.category,80);
+      if(!query)return j(res,422,{error:'A non-empty query is required.'});
+      const limit=Number.isInteger(b.limit)?Math.max(1,Math.min(20,b.limit)):10;
+      const results=searchIndex.search(query,{category,limit});
+      return j(res,200,{schema:'seekmesh.search.v1',requestId:crypto.randomUUID(),query,filters:{category:category||null},count:results.length,results,index:searchIndex.stats(),disclaimer:'Current v1 uses lexical FTS5 retrieval over source-linked SEEKMESH records. Semantic/vector retrieval and full-web indexing are not enabled.'});
+    }
     if(p==='/mcp')return await mcp.handle(req,res,b,SITE_URL);
     if(b.website)return j(res,202,{ok:true,message:'Received.'});
     if(p==='/api/internal/autonomy/tick')return j(res,200,{ok:true,...autonomy.tick(),realmOS:realmOS.pulse()});
